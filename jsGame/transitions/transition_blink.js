@@ -1,4 +1,4 @@
-import { Transition } from "../transition.js";
+import { Transition } from "./Transition.js";
 
 /**
  * BLINK EFFECT TRANSITION

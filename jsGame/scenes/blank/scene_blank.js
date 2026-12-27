@@ -2,8 +2,8 @@ import { Scene, SceneType } from "../Scene.js";
 
 export class BlankScene extends Scene {
 
-    constructor(canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
-        super(SceneType.NO_SCENE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
+    constructor(gameCore, sceneManager, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
+        super(gameCore, sceneManager, SceneType.NO_SCENE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
     }
 
     onStart() {

@@ -1,9 +1,9 @@
-import { Scene, SceneType } from "../scene.js";
+import { Scene, SceneType } from "../Scene.js";
 
 export class YourScene extends Scene {
 
-    constructor(canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
-        super(SceneType.YOUR_SCENE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
+    constructor(gameCore, sceneManager, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
+        super(gameCore, sceneManager, SceneType.YOUR_SCENE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
     }
 
     onStart() {

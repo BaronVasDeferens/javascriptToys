@@ -1,7 +1,13 @@
-import { ResourceManager } from "./resources/ResourceManager.js";
-import { SceneType } from "./scenes/scene.js";
+import { FontAsset, ResourceManager } from "./resources/ResourceManager.js";
+import { SoundPlayer } from "./resources/SoundPlayer.js";
+import { SceneType } from "./scenes/Scene.js";
 import { SceneManager } from "./scenes/SceneManager.js";
 
+/**
+ *  App host/bootstrap: owns the canvas, the AudioContext, asset/sound loading,
+ *  the top-level requestAnimationFrame loop, and global DOM input listeners --
+ *  then hands everything else off to the SceneManager.
+ */
 
 // ------------------------------------- HTML ELEMENTS -------------------------------------
 
@@ -13,51 +19,56 @@ var audioContext = new AudioContext(); // AudioContext must be initialized after
 const tileSize = 64;
 
 const resourceManager = new ResourceManager(audioContext);
-const sceneManager = new SceneManager(canvasPrimary, null, tileSize, resourceManager, null);
+const soundPlayer = new SoundPlayer(resourceManager, audioContext);
+const sceneManager = new SceneManager(canvasPrimary, tileSize, resourceManager, soundPlayer);
 
 
 // ------------------------------------- GAME DETAILS -------------------------------------
 
 export const Stage = Object.freeze({
+    AWAITING_INTERACTION: "AWAITING_INTERACTION",
     LOAD_START: "LOAD_START",
     LOAD_COMPLETE: "LOAD_COMPLETE",
-    INITIALIZING: "INITIALIZING",
-    INSERT_COIN: "INSERT_COIN",
-    AWAITING_PLAYER_START: "AWAITING_PLAYER_START",
-    GAME_ACTIVE: "GAME_ACTIVE",
-    GAME_OVER: "GAME_OVER"
+    GAME_ACTIVE: "GAME_ACTIVE"
 });
 
-var stage;
+var stage = Stage.AWAITING_INTERACTION;
 
 var debugMode = false;
 
 var lastRenderMillis = Date.now();
 
+// Safety net: clamp huge deltas (e.g. a backgrounded tab resuming after
+// minutes) so entities/projectiles can't tunnel through obstacles in a
+// single update tick.
+const maxDeltaMillis = 100;
+
 // ------------------------------------- CORE LOGIC -------------------------------------
 
 var setup = function () {
-    updateStage(Stage.LOAD_START);
-    resourceManager.loadAssets(() => {
-
-        sceneManager.initialize();
-
-        updateStage(Stage.LOAD_COMPLETE);
-        beginGame();
-    });
+    render(contextPrimary);
 }();
 
 
-function initialize() {
+/**
+ * Triggers the Resource Manager to begin loading resources
+ */
+function onInitialUserInteraction() {
+    updateStage(Stage.LOAD_START);
+    render(contextPrimary);
+    resourceManager.loadAssets(async () => {
+        let gameFont = new FontFace("micronian", resourceManager.getFont(FontAsset.PRIMARY));
+        await gameFont.load();
+        document.fonts.add(gameFont);
 
-    // TODO: init stuff goes here...
-    updateStage(Stage.INSERT_COIN);
+        updateStage(Stage.LOAD_COMPLETE);
+    });
 }
 
 
 function beginGame() {
     update();
-    render(contextPrimary, null);
+    render(contextPrimary);
     requestAnimationFrame(beginGame);
 }
 
@@ -70,17 +81,14 @@ function updateStage(newStage) {
 
         switch (stage) {
 
-            case Stage.LOAD_START:
             case Stage.LOAD_COMPLETE:
-                //render(context);
+                render(contextPrimary);
                 break;
 
-            case Stage.INITIALIZING:
-                sceneManager.setCurrentSceneType(SceneType.NO_SCENE);
-                break;
-
-            case Stage.INSERT_COIN:
+            case Stage.GAME_ACTIVE:
+                sceneManager.initialize();
                 sceneManager.setCurrentSceneType(SceneType.YOUR_SCENE);
+                beginGame();
                 break;
 
             default:
@@ -92,40 +100,44 @@ function updateStage(newStage) {
 
 function update() {
 
-    let delta = Date.now() - lastRenderMillis;
+    let delta = Math.min(Date.now() - lastRenderMillis, maxDeltaMillis);
     lastRenderMillis = Date.now();
-    sceneManager.update(delta);
 
-    switch (stage) {
-        case Stage.LOAD_START:
-        case Stage.LOAD_COMPLETE:
-        case Stage.INSERT_COIN:
-        default:
-            break;
-    }
+    sceneManager.update(delta);
 }
 
 
-function render(contextPrimary, contextSecondary) {
-
-    sceneManager.render(contextPrimary, null);
+function render(contextPrimary) {
 
     switch (stage) {
 
-        case Stage.LOAD_START:
+        case Stage.AWAITING_INTERACTION:
+            contextPrimary.fillStyle = "#000000";
+            contextPrimary.fillRect(0, 0, canvasPrimary.width, canvasPrimary.height);
             contextPrimary.fillStyle = "#FFFFFF";
+            contextPrimary.font = "35px micronian";
+            contextPrimary.fillText("Click to continue...", 50, 100);
+            break;
+
+        case Stage.LOAD_START:
+            contextPrimary.fillStyle = "#000000";
+            contextPrimary.fillRect(0, 0, canvasPrimary.width, canvasPrimary.height);
+            contextPrimary.fillStyle = "#FFFFFF";
+            contextPrimary.font = "35px micronian";
             contextPrimary.fillText("LOADING...", 50, 50);
             break;
 
         case Stage.LOAD_COMPLETE:
+            contextPrimary.fillStyle = "#000000";
+            contextPrimary.fillRect(0, 0, canvasPrimary.width, canvasPrimary.height);
             contextPrimary.fillStyle = "#FFFFFF";
+            contextPrimary.font = "35px micronian";
             contextPrimary.fillText("LOADING...COMPLETE", 50, 50);
             contextPrimary.fillText("Click to continue...", 50, 100);
             break;
 
-        case Stage.INITIALIZING:
-        case Stage.INSERT_COIN:
         case Stage.GAME_ACTIVE:
+            sceneManager.render(contextPrimary, null);
             break;
 
         default:
@@ -150,12 +162,8 @@ function renderDebug(context, framesPerSecond) {
     context.fillText(`fps (avg): ${framesPerSecond}`, 50, 100);
 }
 
-function random(min, max) {
-    return parseInt(Math.random() * max + min);
-};
-
 function randomInRange(min, max) {
-    let range = Math.abs(max - min);
+    let range = Math.abs(max - min) + 1;
     return Math.floor(Math.random() * range) + min
 }
 
@@ -165,32 +173,33 @@ function log(msg) {
 
 
 // ------------------------------------- PLAYER INPUT -------------------------------------
+// Bootstrap-level stage transitions (click-to-start / loading) are handled
+// directly here. Once GAME_ACTIVE, every input event is routed to whichever
+// scene is active via the SceneManager.
 
+function resumeAudio() {
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+}
 
 // Mouse DOWN (primary canvas)
 canvasPrimary.addEventListener('mousedown', (click) => {
 
-    if (audioContext.state === 'suspended') {
-        audioContext.resume();
-    }
-
-    sceneManager.onMouseDown(click);
-
+    resumeAudio();
 
     switch (stage) {
 
+        case Stage.AWAITING_INTERACTION:
+            onInitialUserInteraction();
+            break;
+
         case Stage.LOAD_COMPLETE:
-            initialize();
-            break;
-
-        case Stage.INITIALIZING:
-            break;
-
-        case Stage.INSERT_COIN:
             updateStage(Stage.GAME_ACTIVE);
             break;
 
         case Stage.GAME_ACTIVE:
+            sceneManager.onMouseDown(click);
             break;
 
         default:
@@ -201,28 +210,40 @@ canvasPrimary.addEventListener('mousedown', (click) => {
 
 // Mouse MOVE (Primary)
 canvasPrimary.addEventListener('mousemove', (event) => {
-
-    switch (stage) {
-        default:
-            break;
+    if (stage == Stage.GAME_ACTIVE) {
+        sceneManager.onMouseMove(event);
     }
-
-    sceneManager.onMouseMove(event);
 });
-
-
 
 // Mouse UP (Primary)
 canvasPrimary.addEventListener('mouseup', (click) => {
-    sceneManager.onMouseUp(click);
+    if (stage == Stage.GAME_ACTIVE) {
+        sceneManager.onMouseUp(click);
+    }
 });
 
+window.addEventListener('gamepadconnected', (event) => {
+    log(`gamepad connected: ${event.gamepad.id}`);
+});
 
-// Key listener: GLOBAL
+// Key listeners: GLOBAL
 document.addEventListener('keydown', (event) => {
-    sceneManager.onKeyPressed(event);
+
+    resumeAudio();
+
+    if (stage == Stage.GAME_ACTIVE) {
+        sceneManager.onKeyPressed(event);
+    }
+});
+
+document.addEventListener('keyup', (event) => {
+    if (stage == Stage.GAME_ACTIVE) {
+        sceneManager.onKeyUp(event);
+    }
 });
 
 document.addEventListener('visibilitychange', () => {
-    sceneManager.onVisibilityStateChanged(document.visibilityState)
+    if (stage == Stage.GAME_ACTIVE) {
+        sceneManager.onVisibilityStateChanged(document.visibilityState);
+    }
 });

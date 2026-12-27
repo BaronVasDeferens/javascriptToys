@@ -1,11 +1,15 @@
 import { FadeTransition } from "../transitions/transition_fade.js";
-import { SceneType } from "./scene.js"
+import { CheckerboardTransition } from "../transitions/transition_checkerboard.js";
+import { SceneType } from "./Scene.js";
+import { GameCore } from "./GameCore.js";
 import { BlankScene } from "./blank/scene_blank.js";
 import { YourScene } from "./your/scene_your.js"
 
 
 
 export class SceneManager {
+
+    gameCore = new GameCore();
 
     sceneMap = new Map();
     currentSceneType = SceneType.NO_SCENE;
@@ -22,8 +26,8 @@ export class SceneManager {
     initialize() {
         // !!! IMPORTANT !!!
         // This method should only be called after the assetManager has been initialized!
-        this.sceneMap.set(SceneType.NO_SCENE, new BlankScene(this.canvasPrimary, null, this.assetManager, this.soundPlayer));
-        this.sceneMap.set(SceneType.YOUR_SCENE, new YourScene (this.canvasPrimary, null, this.assetManager, this.soundPlayer));
+        this.sceneMap.set(SceneType.NO_SCENE, new BlankScene(this.gameCore, this, this.canvasPrimary, null, this.assetManager, this.soundPlayer));
+        this.sceneMap.set(SceneType.YOUR_SCENE, new YourScene(this.gameCore, this, this.canvasPrimary, null, this.assetManager, this.soundPlayer));
     }
 
     setCurrentSceneType(newSceneType) {
@@ -32,7 +36,16 @@ export class SceneManager {
 
             // Create a transition
             this.transitions.push(
-                
+
+                // new CheckerboardTransition(
+                //     this.getCurrentScene(),
+                //     this.sceneMap.get(newSceneType),
+                //     this.canvasPrimary,
+                //     500,
+                //     this.tileSize / 4,
+                //     "#FF0000"
+                // )
+
                 new FadeTransition(
                     this.getCurrentScene(),
                     this.sceneMap.get(newSceneType),
@@ -117,13 +130,20 @@ export class SceneManager {
             return
         }
 
-        switch (event.key) {
+        this.getCurrentScene().onKeyPressed(event);
+    }
 
-            default:
-                this.getCurrentScene().onKeyPressed(event);
-                break;
+    onKeyUp(event) {
+
+        if (this.getCurrentScene() == null) {
+            return;
         }
 
+        if (this.transitions.length > 0) {
+            return
+        }
+
+        this.getCurrentScene().onKeyUp(event);
     }
 
     onVisibilityStateChanged(state) {
@@ -135,7 +155,25 @@ export class SceneManager {
         this.getCurrentScene().onVisibilityStateChanged(state);
     }
 
+    pollGamepad() {
+
+        if (this.gameCore.gamePad != null) {
+            return;
+        }
+
+        let gamepads = navigator.getGamepads();
+        for (let i = 0; i < gamepads.length; i++) {
+            if (gamepads[i] != null) {
+                this.gameCore.setGamePad(gamepads[i]);
+                return;
+            }
+        }
+
+    }
+
     update(delta) {
+
+        this.pollGamepad();
 
         if (this.getCurrentScene() == null) {
             return;

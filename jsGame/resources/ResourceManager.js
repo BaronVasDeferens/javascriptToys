@@ -13,14 +13,13 @@ export class ResourceManager {
         this.fontLoader = new FontLoader();
     }
 
-    loadAssets(callback) {
+    async loadAssets(callback) {
 
-        this.imageLoader.loadImages(() => {
-            this.fontLoader.loadFonts();
-            this.soundLoader.loadSounds(() => {
-                callback();
-            });
-        });
+        await this.fontLoader.loadFonts();
+        await this.imageLoader.loadImages();
+        await this.soundLoader.loadSounds();
+
+        callback();
     }
 
     getImage(imageAsset) {
@@ -56,28 +55,41 @@ export class ImageLoader {
 
     imageMap = new Map();
 
-    loadImages(callback) {
+    loadImages() {
 
-        var loadedImages = 0;
+        let loadedImages = 0;
         let totalImages = Object.keys(ImageAsset).length;
 
         console.log(`Loading ${totalImages} images...`);
 
-        for (const key in ImageAsset) {
+        return new Promise((resolve, reject) => {
 
-            var assetLocation = relativePath + this.imageSubDir + ImageAsset[key];
-            let img = new Image();
-            this.imageMap.set(ImageAsset[key], img);
-
-            img.onload = function () {
-                loadedImages++;
-                if (loadedImages == totalImages) {
-                    callback();
-                }
+            if (totalImages == 0) {
+                resolve();
+                return;
             }
 
-            img.src = assetLocation;        // <-- this triggers the load
-        };
+            for (const key in ImageAsset) {
+
+                let assetLocation = relativePath + this.imageSubDir + ImageAsset[key];
+                let img = new Image();
+                this.imageMap.set(ImageAsset[key], img);
+
+                img.onload = function () {
+                    loadedImages++;
+                    if (loadedImages == totalImages) {
+                        console.log(`...images loaded!`);
+                        resolve();
+                    }
+                }
+
+                img.onerror = function () {
+                    reject(new Error(`Failed to load image: ${assetLocation}`));
+                }
+
+                img.src = assetLocation;        // <-- this triggers the load
+            };
+        });
     }
 
     getImage(imgAsset) {
@@ -107,7 +119,7 @@ export class SoundLoader {
         this.audioContext = audioContext;
     }
 
-    async loadSounds(callback) {
+    async loadSounds() {
 
         let soundsTotal = Object.keys(SoundAsset).length;
 
@@ -115,13 +127,16 @@ export class SoundLoader {
 
         for (const key in SoundAsset) {
             let asset = relativePath + this.soundSubDir + SoundAsset[key];
-            let response = await fetch(asset);
+            // cache: "no-store" -- a plain conditional GET that gets back a 304
+            // can hand fetch() a bodyless Response (empty arrayBuffer()), which
+            // then makes decodeAudioData() fail/produce nothing. These are tiny
+            // files loaded once at startup, so always pulling a fresh copy costs
+            // nothing and sidesteps 304 revalidation entirely.
+            let response = await fetch(asset, { cache: "no-store" });
             let buffer = await response.arrayBuffer();
             let decodedBuffer = await this.audioContext.decodeAudioData(buffer);
             this.decodedBufferMap.set(SoundAsset[key], decodedBuffer);
         };
-
-        callback();
     }
 
     getBuffer(soundAsset) {
@@ -163,10 +178,10 @@ export class FontLoader {
 
         for (const key in FontAsset) {
             let asset = relativePath + this.fontSubDir + FontAsset[key];
-            let response = await fetch(asset);
-            let arrayBuffer = await response.arrayBuffer();
-            let buffer = arrayBuffer.transfer();
-            this.fontMap.set(key, buffer);
+            // Same 304-with-empty-body hazard as SoundLoader above.
+            let response = await fetch(asset, { cache: "no-store" });
+            let buffer = await response.arrayBuffer();
+            this.fontMap.set(FontAsset[key], buffer);
         };
     }
 

@@ -1,7 +1,5 @@
 
 # VSCode - machine specific
-.vscode/launch.json
-.vscode/tasks.json
 .vscode/extensions.json
 
 # Keep settings.json tracked (remove this line if you change your mind)

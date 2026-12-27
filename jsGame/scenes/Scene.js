@@ -13,7 +13,9 @@ export class Scene {
 
     backgroundImage = new Image();
 
-    constructor(sceneType, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
+    constructor(gameCore, sceneManager, sceneType, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
+        this.gameCore = gameCore;
+        this.sceneManager = sceneManager;
         this.sceneType = sceneType;
         this.canvasPrimary = canvasPrimary;
         this.canvasSecondary = canvasSecondary;
@@ -38,7 +40,7 @@ export class Scene {
     }
 
     onMouseDownSecondary(event) {
-        
+
     }
 
     onMouseUp(click) {
@@ -57,6 +59,10 @@ export class Scene {
 
     }
 
+    onKeyUp(event) {
+
+    }
+
     onVisibilityStateChanged(state) {
 
     }
@@ -70,7 +76,3 @@ export class Scene {
     }
 
 }
-
-
-
-

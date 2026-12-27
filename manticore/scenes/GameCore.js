@@ -15,4 +15,9 @@ export class GameCore {
         console.log(`acquired gamepad: ${this.gamePad}`);
     }
 
+    randomInRange(min, max) {
+        let range = Math.abs(max - min) + 1;
+        return Math.floor(Math.random() * range) + min
+    }
+
 }

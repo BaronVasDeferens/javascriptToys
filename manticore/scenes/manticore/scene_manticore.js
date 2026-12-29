@@ -1,31 +1,24 @@
 import { Scene, SceneType } from "../Scene.js";
-import { Dice } from "./dice.js";
+import { Dice, DiceRow } from "./dice.js";
 
 export class ManticoreScene extends Scene {
 
-    dice = [];
-    diceNumber = 10;
-    diceSize = 50;
+    diceSizeDefault = 50;
+
+    diceRowPlayer = null;
+    diceRowPlayerColorPips = "#000000";
+    diceRowPlayerColorBackground = "#ff891a";
+
+    diceRowManticore = null;
+    diceRowManticoreColorPips = "#00AA00";
+    diceRowManticoreColorBackground = "#005500";
 
     constructor(gameCore, sceneManager, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
         super(gameCore, sceneManager, SceneType.MANTICORE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
-
-
-        for (var i = 0; i < this.diceNumber; i++) {
-            this.dice.push(
-                new Dice(
-                    i * this.diceSize,
-                    0,
-                    this.diceSize,
-                    this.gameCore.randomInRange(1, 6)
-                )
-            );
-        }
-
     }
 
     onStart() {
-
+        this.initialize();
     }
 
     onStop() {
@@ -40,29 +33,63 @@ export class ManticoreScene extends Scene {
         context.fillStyle = "#FF0000";
         context.globalAlpha = 1.0;
         context.fillRect(0, 0, this.canvasPrimary.width, this.canvasPrimary.height);
-        this.dice.forEach(die => {
-            die.render(context);
-        });
+
+        this.diceRowPlayer.render(context);
+        this.diceRowManticore.render(context);
+    }
+
+    initialize() {
+
+        this.diceRowPlayer = new DiceRow(
+            0,
+            200,
+            this.diceSizeDefault,
+            this.diceRowPlayerColorPips,
+            this.diceRowPlayerColorBackground,
+            true,
+            true,
+            0,
+            10,
+            10
+        );
+
+        this.diceRowManticore = new DiceRow(
+            0,
+            0,
+            this.diceSizeDefault,
+            this.diceRowManticoreColorPips,
+            this.diceRowManticoreColorBackground,
+            true,
+            true,
+            0,
+            10,
+            10
+        );
+
+        this.diceRowPlayer.reset();
+        this.diceRowManticore.reset();
     }
 
     shiftDown() {
-        this.dice.shift();
-        this.dice.push(
-            new Dice(
-                this.diceNumber * this.diceSize,
-                0,
-                this.diceSize,
-                this.gameCore.randomInRange(1, 6)
-            )
-        );
-        this.dice.forEach(die => {
-            die.x -= this.diceSize;
-        })
+        this.diceRowManticore.shiftDown();
     }
 
     // ------------------------------ USER INPUT ------------------------------------
 
     onMouseDown(click) {
         this.shiftDown()
+    }
+
+    onKeyPressed(event) {
+
+        switch (event.code) {
+
+            case "Escape":
+                this.initialize();
+                break;
+
+            default:
+                break;
+        }
     }
 }

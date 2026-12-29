@@ -1,28 +1,29 @@
 export class Dice {
 
-    x = 0;
-    y = 0;
-    size = 50;
-    pips = 1;
-    color = "#00FF00";
-
-    constructor(x, y, size, pips) {
+    constructor(x, y, size, pipsValue, colorPips, colorBackground) {
         this.x = x;
         this.y = y;
         this.size = size;
-        this.pips = pips;
+        this.pipsValue = pipsValue;
+        this.colorPips = colorPips;
+        this.colorBackground = colorBackground;
     }
 
     render(context) {
 
-        context.fillStyle = this.color;
+        // draw background
+        context.fillStyle = this.colorBackground;
         context.fillRect(this.x, this.y, this.size, this.size);
 
+        // stroke the box kekeke
+        context.fillStyle = this.colorPips;
+        context.strokeRect(this.x, this.y, this.size, this.size);
+
         // Draw pips
-        context.fillStyle = "#000000";
+        context.fillStyle = this.colorPips;
 
         // Center pip
-        if (this.pips == 1 || this.pips == 3 || this.pips == 5) {
+        if (this.pipsValue == 1 || this.pipsValue == 3 || this.pipsValue == 5) {
             context.beginPath();
             context.ellipse(
                 this.x + (this.size / 2),
@@ -35,7 +36,7 @@ export class Dice {
             context.fill();
         }
 
-        if (this.pips == 2 || this.pips == 3 || this.pips == 4 || this.pips == 5 || this.pips == 6) {
+        if (this.pipsValue == 2 || this.pipsValue == 3 || this.pipsValue == 4 || this.pipsValue == 5 || this.pipsValue == 6) {
             // upper left
             context.beginPath();
             context.ellipse(
@@ -61,7 +62,7 @@ export class Dice {
             context.fill();
         }
 
-        if (this.pips == 4 || this.pips == 5 || this.pips == 6) {
+        if (this.pipsValue == 4 || this.pipsValue == 5 || this.pipsValue == 6) {
             // lower left
             context.beginPath();
             context.ellipse(
@@ -87,7 +88,7 @@ export class Dice {
             context.fill();
         }
 
-        if (this.pips == 6) {
+        if (this.pipsValue == 6) {
             // center left
             context.beginPath();
             context.ellipse(
@@ -113,13 +114,77 @@ export class Dice {
             context.fill();
         }
 
-        // strok the box
-        context.fillStyle = "#000000";
-        context.strokeRect(this.x, this.y, this.size, this.size);
-
-
-
     }
 
+}
+
+export class DiceRow {
+
+    dice = [];
+
+    constructor(x, y, diceSize, colorPips, colorBackground, isFinite, isRandom, diceInitialValue, diceNumQuantity, diceNumVisible) {
+        this.x = x;
+        this.y = y;
+        this.diceSize = diceSize;
+
+        this.colorPips = colorPips;
+        this.colorBackground = colorBackground;
+
+        this.isFinite = isFinite;
+        this.isRandom = isRandom;
+        this.diceInitialValue = diceInitialValue;
+        this.diceNumQuantity = diceNumQuantity;
+        this.diceNumVisible = diceNumVisible;
+    }
+
+    render(context) {
+        this.dice.forEach(dice => {
+            dice.render(context)
+        });
+    }
+
+    shiftDown() {
+        this.dice.shift();
+        this.dice.push(
+            new Dice(
+                this.diceNumQuantity * this.diceSize,
+                0,
+                this.diceSize,
+                this.randomInRange(1, 6),
+                this.colorPips,
+                this.colorBackground
+            )
+        );
+
+        this.dice.forEach(die => {
+            die.x -= this.diceSize;
+        });
+    }
+
+    reset() {
+
+        this.dice = [];
+
+        for (let i = 0; i < this.diceNumQuantity; i++) {
+            this.dice.push(
+                new Dice(
+                    i * this.diceSize,
+                    this.y,
+                    this.diceSize,
+                    this.randomInRange(1, 6),
+                    this.colorPips,
+                    this.colorBackground
+                )
+            );
+        }
+
+        console.log(this.dice)
+    }
+
+    randomInRange(min, max) {
+        let range = Math.abs(max - min) + 1;
+        return Math.floor(Math.random() * range) + min
+    }
 
 }
+

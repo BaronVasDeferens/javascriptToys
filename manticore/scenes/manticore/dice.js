@@ -9,6 +9,12 @@ export class Dice {
         this.colorBackground = colorBackground;
     }
 
+    invertColors() {
+        let temp = this.colorBackground;
+        this.colorBackground = this.colorPips;
+        this.colorPips = temp;
+    }
+
     render(context) {
 
         // draw background
@@ -147,9 +153,6 @@ export class DiceRow {
 
         let clickedDie = null;
         this.dice.forEach(die => {
-
-            console.log(die)
-
             if (
                 click.offsetX >= die.x
                 && click.offsetX <= (die.x + die.size)
@@ -161,6 +164,10 @@ export class DiceRow {
         });
 
         return clickedDie;
+    }
+
+    invertColors(die) {
+        die.invertColors();
     }
 
     shiftDown() {
@@ -197,8 +204,6 @@ export class DiceRow {
                 )
             );
         }
-
-        console.log(this.dice)
     }
 
     randomInRange(min, max) {

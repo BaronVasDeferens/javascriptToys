@@ -78,18 +78,14 @@ export class ManticoreScene extends Scene {
 
     onMouseDown(click) {
 
-        console.log(click);
-
         let die = this.diceRowManticore.findAtClick(click);
-        console.log(`DIE 1: ${die}`);
         if (die != null) {
-            this.diceRowManticore.shiftDown();
+            this.diceRowManticore.invertColors(die);
         }
 
         die = this.diceRowPlayer.findAtClick(click);
-        console.log(`DIE 2: ${die}`);
         if (die != null) {
-            this.diceRowPlayer.shiftDown();
+            this.diceRowPlayer.invertColors(die);
         }
 
     }

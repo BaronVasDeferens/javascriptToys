@@ -143,6 +143,26 @@ export class DiceRow {
         });
     }
 
+    findAtClick(click) {
+
+        let clickedDie = null;
+        this.dice.forEach(die => {
+
+            console.log(die)
+
+            if (
+                click.offsetX >= die.x
+                && click.offsetX <= (die.x + die.size)
+                && click.offsetY >= die.y
+                && click.offsetY <= (die.y + die.size)
+            ) {
+                clickedDie = die;
+            }
+        });
+
+        return clickedDie;
+    }
+
     shiftDown() {
         this.dice.shift();
         this.dice.push(

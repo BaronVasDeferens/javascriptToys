@@ -77,7 +77,21 @@ export class ManticoreScene extends Scene {
     // ------------------------------ USER INPUT ------------------------------------
 
     onMouseDown(click) {
-        this.shiftDown()
+
+        console.log(click);
+
+        let die = this.diceRowManticore.findAtClick(click);
+        console.log(`DIE 1: ${die}`);
+        if (die != null) {
+            this.diceRowManticore.shiftDown();
+        }
+
+        die = this.diceRowPlayer.findAtClick(click);
+        console.log(`DIE 2: ${die}`);
+        if (die != null) {
+            this.diceRowPlayer.shiftDown();
+        }
+
     }
 
     onKeyPressed(event) {

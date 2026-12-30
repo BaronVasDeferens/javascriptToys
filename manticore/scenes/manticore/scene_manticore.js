@@ -96,6 +96,8 @@ export class ManticoreScene extends Scene {
                 break;
 
             default:
+                this.diceRowManticore.shiftDown();
+                this.diceRowPlayer.shiftDown();
                 break;
         }
     }

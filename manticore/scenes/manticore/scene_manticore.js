@@ -10,8 +10,8 @@ export class ManticoreScene extends Scene {
     diceRowPlayerColorBackground = "#ff891a";
 
     diceRowManticore = null;
-    diceRowManticoreColorPips = "#00AA00";
-    diceRowManticoreColorBackground = "#005500";
+    diceRowManticoreColorPips = "#000000";
+    diceRowManticoreColorBackground = "#007700";
 
     constructor(gameCore, sceneManager, canvasPrimary, canvasSecondary, assetManager, soundPlayer) {
         super(gameCore, sceneManager, SceneType.MANTICORE, canvasPrimary, canvasSecondary, assetManager, soundPlayer);
@@ -30,7 +30,7 @@ export class ManticoreScene extends Scene {
     }
 
     render(context) {
-        context.fillStyle = "#FF0000";
+        context.fillStyle = "#131313";
         context.globalAlpha = 1.0;
         context.fillRect(0, 0, this.canvasPrimary.width, this.canvasPrimary.height);
 
@@ -70,9 +70,6 @@ export class ManticoreScene extends Scene {
         this.diceRowManticore.reset();
     }
 
-    shiftDown() {
-        this.diceRowManticore.shiftDown();
-    }
 
     // ------------------------------ USER INPUT ------------------------------------
 

@@ -22,7 +22,7 @@ export class Dice {
         context.fillRect(this.x, this.y, this.size, this.size);
 
         // stroke the box kekeke
-        context.fillStyle = this.colorPips;
+        context.strokeStyle = this.colorPips;
         context.strokeRect(this.x, this.y, this.size, this.size);
 
         // Draw pips
@@ -119,9 +119,7 @@ export class Dice {
                 false);
             context.fill();
         }
-
     }
-
 }
 
 export class DiceRow {
@@ -144,9 +142,15 @@ export class DiceRow {
     }
 
     render(context) {
+
         this.dice.forEach(dice => {
             dice.render(context)
         });
+
+        // hightlight the head die
+        let headDie = this.dice[0];
+        context.strokeStyle = "#FFFFFF";
+        context.strokeRect(headDie.x, headDie.y, headDie.size, headDie.size);
     }
 
     findAtClick(click) {

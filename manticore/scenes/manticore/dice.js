@@ -155,30 +155,45 @@ export class DiceRow {
 
         this.dice.forEach((dice, index) => {
 
-            let offsetX = + (this.diceSize / 2) * (1 + index);
-            if (index == 0) {
-                offsetX = this.diceSize / 2
-            }
+            let position = this.computePositionForDieIndex(index);
 
             dice.render(
                 context,
-                this.visibleWindow.includes(index),             // visible when the index is in visible window
-                (index * this.diceSize) + offsetX,
-                this.y + (this.height / 4),
-                this.diceSize
+                position.isVisible,
+                position.x,
+                position.y,
+                position.diceSize
             )
         });
     }
 
-    findAtClick(click) {
+    computePositionForDieIndex(index) {
+
+        let offsetX = + (this.diceSize / 2) * (1 + index);
+        if (index == 0) {
+            offsetX = this.diceSize / 2
+        }
+
+        return {
+            x: (index * this.diceSize) + offsetX,
+            y: this.y + (this.height / 4),
+            diceSize: this.diceSize,
+            isVisible: this.visibleWindow.includes(index)
+        }
+    }
+
+    findDieAtClick(click) {
 
         let clickedDie = null;
-        this.dice.forEach(die => {
+        this.dice.forEach((die, index) => {
+
+            let position = this.computePositionForDieIndex(index);
+
             if (
-                click.offsetX >= die.x
-                && click.offsetX <= (die.x + die.size)
-                && click.offsetY >= die.y
-                && click.offsetY <= (die.y + die.size)
+                click.offsetX >= position.x
+                && click.offsetX <= (position.x + position.diceSize)
+                && click.offsetY >= position.y
+                && click.offsetY <= (position.y + position.diceSize)
             ) {
                 clickedDie = die;
             }

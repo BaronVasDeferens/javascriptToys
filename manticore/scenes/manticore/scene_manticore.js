@@ -132,6 +132,16 @@ export class ManticoreScene extends Scene {
 
             case GameState.IDLE:
 
+                let die = this.diceRowManticore.findDieAtClick(click);
+                if (die != null) {
+                    this.diceRowManticore.invertColors(die);
+                }
+
+                die = this.diceRowPlayer.findDieAtClick(click);
+                if (die != null) {
+                    this.diceRowPlayer.invertColors(die);
+                }
+
                 break;
 
             case GameState.MOVING:
@@ -145,15 +155,7 @@ export class ManticoreScene extends Scene {
         }
 
 
-        // let die = this.diceRowManticore.findAtClick(click);
-        // if (die != null) {
-        //     this.diceRowManticore.invertColors(die);
-        // }
 
-        // die = this.diceRowPlayer.findAtClick(click);
-        // if (die != null) {
-        //     this.diceRowPlayer.invertColors(die);
-        // }
 
     }
 

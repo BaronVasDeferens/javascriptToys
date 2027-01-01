@@ -20,12 +20,14 @@ export class ManticoreScene extends Scene {
     diceSizeDefault = 50;
 
     diceRowPlayer = null;
+    diceRowPlayerColorBackground = "#592a00"
     diceRowPlayerColorPips = "#000000";
-    diceRowPlayerColorBackground = "#ff891a";
+    diceRowPlayerColorDieBackground = "#ff891a";
 
     diceRowManticore = null;
+    diceRowManticoreColorBackground = "#032303";
     diceRowManticoreColorPips = "#000000";
-    diceRowManticoreColorBackground = "#007700";
+    diceRowManticoreColorDieBackground = "#007700";
 
     portraitPanels = [];
 
@@ -79,10 +81,10 @@ export class ManticoreScene extends Scene {
             0,
             this.canvasPrimary.width,
             100,
-            "#FF0000",
+            this.diceRowManticoreColorBackground,
             this.diceSizeDefault,
             this.diceRowManticoreColorPips,
-            this.diceRowManticoreColorBackground,
+            this.diceRowManticoreColorDieBackground,
             100,
             [0]
         );
@@ -92,10 +94,10 @@ export class ManticoreScene extends Scene {
             250,
             this.canvasPrimary.width,
             100,
-            "#FF0000",
+            this.diceRowPlayerColorBackground,
             this.diceSizeDefault,
             this.diceRowPlayerColorPips,
-            this.diceRowPlayerColorBackground,
+            this.diceRowPlayerColorDieBackground,
             100,
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         );

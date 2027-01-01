@@ -1,18 +1,9 @@
 export class Dice {
 
-    isFaceVisible = true;
-
-    constructor(x, y, size, pipsValue, colorPips, colorBackground) {
-        this.x = x;
-        this.y = y;
-        this.size = size;
+    constructor(pipsValue, colorPips, colorBackground) {
         this.pipsValue = pipsValue;
         this.colorPips = colorPips;
         this.colorBackground = colorBackground;
-    }
-
-    setVisible(isVisible) {
-        this.isFaceVisible = isVisible;
     }
 
     invertColors() {
@@ -21,17 +12,17 @@ export class Dice {
         this.colorPips = temp;
     }
 
-    render(context) {
+    render(context, isVisible, x, y, size) {
 
         // draw background
         context.fillStyle = this.colorBackground;
-        context.fillRect(this.x, this.y, this.size, this.size);
+        context.fillRect(x, y, size, size);
 
         // stroke the box heh heh heh
         context.strokeStyle = this.colorPips;
-        context.strokeRect(this.x, this.y, this.size, this.size);
+        context.strokeRect(x, y, size, size);
 
-        if (!this.isFaceVisible) {
+        if (!isVisible) {
             return
         }
 
@@ -42,10 +33,10 @@ export class Dice {
         if (this.pipsValue == 1 || this.pipsValue == 3 || this.pipsValue == 5) {
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 2),
-                this.y + (this.size / 2),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 2),
+                y + (size / 2),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -56,10 +47,10 @@ export class Dice {
             // upper left
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 6),
-                this.y + (this.size / 6),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 6),
+                y + (size / 6),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -68,10 +59,10 @@ export class Dice {
             // lower right
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 1.25),
-                this.y + (this.size / 1.25),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 1.25),
+                y + (size / 1.25),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -82,10 +73,10 @@ export class Dice {
             // lower left
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 6),
-                this.y + (this.size / 1.25),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 6),
+                y + (size / 1.25),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -94,10 +85,10 @@ export class Dice {
             // upper right
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 1.25),
-                this.y + (this.size / 6),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 1.25),
+                y + (size / 6),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -108,10 +99,10 @@ export class Dice {
             // center left
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 6),
-                this.y + (this.size / 2),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 6),
+                y + (size / 2),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -120,10 +111,10 @@ export class Dice {
             // center right
             context.beginPath();
             context.ellipse(
-                this.x + (this.size / 1.25),
-                this.y + (this.size / 2),
-                this.size / 10,
-                this.size / 10,
+                x + (size / 1.25),
+                y + (size / 2),
+                size / 10,
+                size / 10,
                 2 * Math.PI,
                 2 * Math.PI,
                 false);
@@ -136,34 +127,47 @@ export class DiceRow {
 
     dice = [];
 
-    constructor(x, y, width, height, diceSize, colorPips, colorBackground, diceTotal) {
-        
+    constructor(x, y, width, height, rowColorBackground, diceSize, diceColorPips, diceColorBackground, diceTotal, visibleWindow) {
+
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
-        
+        this.rowColorBackground = rowColorBackground;
+
         this.diceSize = diceSize;
 
-        this.colorPips = colorPips;
-        this.colorBackground = colorBackground;
+        this.diceColorPips = diceColorPips;
+        this.diceColorBackground = diceColorBackground;
 
         this.diceTotal = diceTotal;
         this.dieCurrent = 0;
+
+        this.visibleWindow = visibleWindow;
 
         this.reset();
     }
 
     render(context) {
 
-        this.dice.forEach(dice => {
-            dice.render(context)
-        });
+        context.fillStyle = this.rowColorBackground;
+        context.fillRect(this.x, this.y, this.width, this.height);
 
-        // highlight the head die
-        let headDie = this.dice[0];
-        context.strokeStyle = "#FFFFFF";
-        context.strokeRect(headDie.x, headDie.y, headDie.size, headDie.size);
+        this.dice.forEach((dice, index) => {
+
+            let offsetX = + (this.diceSize / 2) * (1 + index);
+            if (index == 0) {
+                offsetX = this.diceSize / 2
+            }
+
+            dice.render(
+                context,
+                this.visibleWindow.includes(index),             // visible when the index is in visible window
+                (index * this.diceSize) + offsetX,
+                this.y + (this.height / 4),
+                this.diceSize
+            )
+        });
     }
 
     findAtClick(click) {
@@ -195,8 +199,8 @@ export class DiceRow {
                 0,
                 this.diceSize,
                 this.randomInRange(1, 6),
-                this.colorPips,
-                this.colorBackground
+                this.diceColorPips,
+                this.diceColorBackground
             )
         );
 
@@ -212,12 +216,9 @@ export class DiceRow {
         for (let i = 0; i < this.diceTotal; i++) {
             this.dice.push(
                 new Dice(
-                    i * this.diceSize,
-                    this.y,
-                    this.diceSize,
                     this.randomInRange(1, 6),
-                    this.colorPips,
-                    this.colorBackground
+                    this.diceColorPips,
+                    this.diceColorBackground
                 )
             );
         }

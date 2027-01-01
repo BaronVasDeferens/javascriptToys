@@ -55,8 +55,9 @@ export class ManticoreScene extends Scene {
             panel.render(context);
         });
 
-        this.diceRowPlayer.render(context);
         this.diceRowManticore.render(context);
+        this.diceRowPlayer.render(context);
+
     }
 
     initialize() {
@@ -78,10 +79,12 @@ export class ManticoreScene extends Scene {
             0,
             this.canvasPrimary.width,
             100,
+            "#FF0000",
             this.diceSizeDefault,
             this.diceRowManticoreColorPips,
             this.diceRowManticoreColorBackground,
-            100
+            100,
+            [0]
         );
 
         this.diceRowPlayer = new DiceRow(
@@ -89,10 +92,12 @@ export class ManticoreScene extends Scene {
             250,
             this.canvasPrimary.width,
             100,
+            "#FF0000",
             this.diceSizeDefault,
             this.diceRowPlayerColorPips,
             this.diceRowPlayerColorBackground,
-            100
+            100,
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
         );
 
 

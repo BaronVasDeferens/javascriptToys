@@ -1,5 +1,7 @@
 export class Dice {
 
+    isFaceVisible = true;
+
     constructor(x, y, size, pipsValue, colorPips, colorBackground) {
         this.x = x;
         this.y = y;
@@ -7,6 +9,10 @@ export class Dice {
         this.pipsValue = pipsValue;
         this.colorPips = colorPips;
         this.colorBackground = colorBackground;
+    }
+
+    setVisible(isVisible) {
+        this.isFaceVisible = isVisible;
     }
 
     invertColors() {
@@ -21,9 +27,13 @@ export class Dice {
         context.fillStyle = this.colorBackground;
         context.fillRect(this.x, this.y, this.size, this.size);
 
-        // stroke the box kekeke
+        // stroke the box heh heh heh
         context.strokeStyle = this.colorPips;
         context.strokeRect(this.x, this.y, this.size, this.size);
+
+        if (!this.isFaceVisible) {
+            return
+        }
 
         // Draw pips
         context.fillStyle = this.colorPips;
@@ -126,19 +136,22 @@ export class DiceRow {
 
     dice = [];
 
-    constructor(x, y, diceSize, colorPips, colorBackground, isFinite, isRandom, diceInitialValue, diceNumQuantity, diceNumVisible) {
+    constructor(x, y, width, height, diceSize, colorPips, colorBackground, diceTotal) {
+        
         this.x = x;
         this.y = y;
+        this.width = width;
+        this.height = height;
+        
         this.diceSize = diceSize;
 
         this.colorPips = colorPips;
         this.colorBackground = colorBackground;
 
-        this.isFinite = isFinite;
-        this.isRandom = isRandom;
-        this.diceInitialValue = diceInitialValue;
-        this.diceNumQuantity = diceNumQuantity;
-        this.diceNumVisible = diceNumVisible;
+        this.diceTotal = diceTotal;
+        this.dieCurrent = 0;
+
+        this.reset();
     }
 
     render(context) {
@@ -147,7 +160,7 @@ export class DiceRow {
             dice.render(context)
         });
 
-        // hightlight the head die
+        // highlight the head die
         let headDie = this.dice[0];
         context.strokeStyle = "#FFFFFF";
         context.strokeRect(headDie.x, headDie.y, headDie.size, headDie.size);
@@ -196,7 +209,7 @@ export class DiceRow {
 
         this.dice = [];
 
-        for (let i = 0; i < this.diceNumQuantity; i++) {
+        for (let i = 0; i < this.diceTotal; i++) {
             this.dice.push(
                 new Dice(
                     i * this.diceSize,

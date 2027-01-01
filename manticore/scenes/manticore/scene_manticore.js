@@ -65,42 +65,37 @@ export class ManticoreScene extends Scene {
 
         this.portraitPanels = [];
 
-        this.portraitPanels.push(
-            new PortraitPanel("A", 0, 100, "#FF0000", 100)
-        );
-        
-        this.portraitPanels.push(
-            new PortraitPanel("B", 150, 100, "#00FF00", 100)
+        // this.portraitPanels.push(
+        //     new PortraitPanel("A", 0, 100, "#FF0000", 100)
+        // );
+
+        // this.portraitPanels.push(
+        //     new PortraitPanel("B", 150, 100, "#00FF00", 100)
+        // );
+
+        this.diceRowManticore = new DiceRow(
+            0,
+            0,
+            this.canvasPrimary.width,
+            100,
+            this.diceSizeDefault,
+            this.diceRowManticoreColorPips,
+            this.diceRowManticoreColorBackground,
+            100
         );
 
         this.diceRowPlayer = new DiceRow(
             0,
             250,
+            this.canvasPrimary.width,
+            100,
             this.diceSizeDefault,
             this.diceRowPlayerColorPips,
             this.diceRowPlayerColorBackground,
-            true,
-            true,
-            0,
-            10,
-            10
+            100
         );
 
-        this.diceRowManticore = new DiceRow(
-            0,
-            0,
-            this.diceSizeDefault,
-            this.diceRowManticoreColorPips,
-            this.diceRowManticoreColorBackground,
-            true,
-            true,
-            0,
-            10,
-            10
-        );
 
-        this.diceRowPlayer.reset();
-        this.diceRowManticore.reset();
     }
 
     changeGameState(newState) {
